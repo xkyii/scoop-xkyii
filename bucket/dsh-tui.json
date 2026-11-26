@@ -8,9 +8,15 @@
     "extract_dir": "dsh-tui-setup",
     "pre_install": [
         "# Upstream standalone bundle ships broken (missing cordis-plugin-group peer dep, symlink extraction needs admin). Install via npm instead, which resolves dependencies correctly.",
+        "# Refresh PATH from machine+user so npm from a freshly installed Node/nvm is visible even in an old terminal session.",
+        "$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path",
+        "# Prefer nvm's shim dir (Node >=24.9) over any stale Node earlier in PATH, since dsh engine requires >=24.9.",
+        "$nvmShims = ($env:Path -split ';') | Where-Object { $_ -match 'nvm[\\\\/]\\.nodejs' -and (Test-Path $_) }",
+        "if ($nvmShims) { $env:Path = \"$($nvmShims -join ';');$env:Path\" }",
+        "if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'npm not found. Install Node.js >=24.9 via nvm (nvm install 26; nvm use 26) or scoop install nodejs, then reopen your terminal and retry.' }",
         "$ver = Split-Path $dir -Leaf",
         "npm install --prefix \"$dir\" \"@deepseek-ai/dsh@0.2.2-rc.5\" \"@deepseek-harness-tui/dsh-tui@$ver\" --fetch-timeout=60000 --fetch-retries=1 --no-audit --no-fund",
-        "if ($LASTEXITCODE -ne 0) { throw 'npm install failed; ensure Node.js >=24.9 is installed and available on PATH (scoop install nodejs, or nvm use 24+).' }",
+        "if ($LASTEXITCODE -ne 0) { throw 'npm install failed; ensure Node.js >=24.9 is active on PATH.' }",
         "Remove-Item \"$dir\\dsh-tui-setup\" -Recurse -Force -ErrorAction SilentlyContinue"
     ],
     "bin": [
