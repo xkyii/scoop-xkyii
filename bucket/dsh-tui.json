@@ -15,7 +15,8 @@
         "if ($nvmShims) { $env:Path = \"$($nvmShims -join ';');$env:Path\" }",
         "if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'npm not found. Install Node.js >=24.9 via nvm (nvm install 26; nvm use 26) or scoop install nodejs, then reopen your terminal and retry.' }",
         "$ver = Split-Path $dir -Leaf",
-        "npm install --prefix \"$dir\" \"@deepseek-ai/dsh@0.2.2-rc.5\" \"@deepseek-harness-tui/dsh-tui@$ver\" --fetch-timeout=60000 --fetch-retries=1 --no-audit --no-fund",
+        "# nvm's npm.exe shim injects npm_mirror (a download URL, not a registry) as registry -> force official registry via CLI (highest precedence).",
+        "npm install --prefix \"$dir\" \"@deepseek-ai/dsh@0.2.2-rc.5\" \"@deepseek-harness-tui/dsh-tui@$ver\" --registry=https://registry.npmjs.org/ --fetch-timeout=60000 --fetch-retries=1 --no-audit --no-fund",
         "if ($LASTEXITCODE -ne 0) { throw 'npm install failed; ensure Node.js >=24.9 is active on PATH.' }",
         "Remove-Item \"$dir\\dsh-tui-setup\" -Recurse -Force -ErrorAction SilentlyContinue"
     ],
