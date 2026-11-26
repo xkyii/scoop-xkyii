@@ -3,6 +3,7 @@
     "description": "Terminal UI for DeepSeek Harness (dsh) with multi-kernel support.",
     "homepage": "https://github.com/ccch1mneyyy/dsh-TUI",
     "license": "MIT",
+    "depends": "pnpm",
     "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v0.20.2/dsh-tui-setup.zip",
     "hash": "73304fe16e747e53dbaa4c0e78e15fdaa8edf1e013cfc724dc0b692596df7929",
     "extract_dir": "dsh-tui-setup",
@@ -22,7 +23,8 @@
     ],
     "bin": [
         "node_modules\\.bin\\dsh-tui.cmd",
-        "node_modules\\.bin\\dst.cmd"
+        "node_modules\\.bin\\dst.cmd",
+        "node_modules\\.bin\\dsh.cmd"
     ],
     "checkver": {
         "github": "ccch1mneyyy/dsh-TUI"
@@ -35,7 +37,8 @@
         }
     },
     "notes": [
-        "Requires Node.js >=24.9 on PATH (dsh engine requirement). Install via 'scoop install nodejs' or 'nvm install 26 && nvm use 26'.",
+        "Requires Node.js >=24.9 on PATH (dsh engine requirement) and pnpm (first-run profile bootstrap). Node via nvm or 'scoop install nodejs'; pnpm is installed automatically as a dependency.",
+        "If nvm created a dead 'pnpm.exe' shim (Node 25+ removed corepack) ahead of Scoop's shims on PATH, rename it to 'pnpm.exe.disabled' in the nvm shim dir, or 'dsh-tui' first-run bootstrap will fail.",
         "Set DEEPSEEK_API_KEY before first launch (from https://platform.deepseek.com).",
         "Config lives in ~/.dsh-tui/ and ~/.dsh/; installing via npm resolves all peer dependencies correctly."
     ]
