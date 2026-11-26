@@ -1,0 +1,64 @@
+﻿{
+    "version": "3.3.20",
+    "description": "一款开源免费的游戏变速工具，助您突破帧率限制，带来更流畅丝滑的游戏加速体验 | An open-source and free game speed tool that helps you break frame rate limitations and provides a smoother, silkier gaming acceleration experience",
+    "homepage": "https://github.com/game1024/OpenSpeedy",
+    "license": {
+        "identifier": "GPL-3.0-or-later"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/game1024/OpenSpeedy/releases/download/3.3.20/OpenSpeedy-3.3.20-portable-signed.zip",
+            "hash": "0c9bbc0f305583aab264723ea5e6b8764cb3b41b718f02c5ecd561479c3cbf0e"
+        }
+    },
+    "extract_to": "app",
+    "pre_install": [
+        "# 关闭可能正在运行的旧版本进程，避免迁移时文件占用",
+        "Stop-Process -Name 'OpenSpeedy' -Force -ErrorAction SilentlyContinue",
+        "# 数据目录 Junction 化：AppData 路径 -> persist（首次/迁移时自动搬运已有数据）",
+        "$link = \"$env:AppData\\com.game1024.openspeedy\"",
+        "$dst = \"$persist_dir\\AppData\\Roaming\\com.game1024.openspeedy\"",
+        "if (Test-Path $link) {",
+        "    $item = Get-Item $link -Force",
+        "    if ($item.LinkType -eq 'Junction') {",
+        "        $old = $item.Target",
+        "        if ($old -ne $dst) {",
+        "            robocopy $old $dst /E /MOVE /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null",
+        "            if ($LASTEXITCODE -ge 8) { Write-Host \"WARNING: migration failed (robocopy $LASTEXITCODE); keeping existing link.\" }",
+        "            else { (Get-Item $link -Force).Delete() }",
+        "        }",
+        "    } else {",
+        "        robocopy $link $dst /E /MOVE /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null",
+        "        if ($LASTEXITCODE -ge 8) { Write-Host \"WARNING: migration failed (robocopy $LASTEXITCODE); original data kept in place.\" }",
+        "    }",
+        "}"
+    ],
+    "post_install": [
+        "$link = \"$env:AppData\\com.game1024.openspeedy\"",
+        "$dst = \"$persist_dir\\AppData\\Roaming\\com.game1024.openspeedy\"",
+        "if (!(Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target $dst | Out-Null }",
+        "elseif ((Get-Item $link -Force).LinkType -eq 'Junction') { Write-Host \"Already linked: $link\" }",
+        "else { Write-Host \"WARNING: $link exists as a real folder; junction skipped.\" }"
+    ],
+    "pre_uninstall": [
+        "Stop-Process -Name 'OpenSpeedy' -Force -ErrorAction SilentlyContinue",
+        "if ((Test-Path \"$env:AppData\\com.game1024.openspeedy\") -and ((Get-Item \"$env:AppData\\com.game1024.openspeedy\" -Force).LinkType -eq 'Junction')) { (Get-Item \"$env:AppData\\com.game1024.openspeedy\" -Force).Delete() }"
+    ],
+    "shortcuts": [
+        [
+            "app\\OpenSpeedy.exe",
+            "OpenSpeedy"
+        ]
+    ],
+    "persist": "AppData\\Roaming\\com.game1024.openspeedy",
+    "checkver": {
+        "github": "https://github.com/game1024/OpenSpeedy"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/game1024/OpenSpeedy/releases/download/$version/OpenSpeedy-$version-portable-signed.zip"
+            }
+        }
+    }
+}
