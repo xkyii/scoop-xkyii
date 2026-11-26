@@ -1,0 +1,31 @@
+{
+    "version": "0.20.2",
+    "description": "Terminal UI for DeepSeek Harness (dsh) with multi-kernel support.",
+    "homepage": "https://github.com/ccch1mneyyy/dsh-TUI",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v0.20.2/dsh-tui-standalone-win-x64.zip",
+            "hash": "742d9f1d03de60438f5cdfe1984f84c08c4abeb1bb4e16b95a2198cc5b3c7060"
+        }
+    },
+    "bin": "dsh-tui.exe",
+    "checkver": {
+        "github": "ccch1mneyyy/dsh-TUI"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v$version/dsh-tui-standalone-win-x64.zip"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/ccch1mneyyy/dsh-TUI/releases/download/v$version/SHA256SUMS",
+            "regex": "([a-f0-9]{64})\\s+dsh-tui-standalone-win-x64\\.zip"
+        }
+    },
+    "notes": [
+        "Set DEEPSEEK_API_KEY before first launch (from https://platform.deepseek.com).",
+        "Config lives in ~/.dsh-tui/; the standalone exe bundles Node + dsh, no separate install needed."
+    ]
+}
